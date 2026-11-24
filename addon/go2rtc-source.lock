@@ -1,5 +1,5 @@
 # Immutable source release consumed by addon/Dockerfile and scripts/validate.sh.
-GO2RTC_VERSION=v1.9.15-petlibro.1-dev.1
-GO2RTC_REVISION=cb62a8b624192c81eab2214dc0294d9b5a4d6719
-GO2RTC_SOURCE_SHA256=77bf7ca87a4de375417a2119c4c400906087aed930cee1af03dacd29880f2368
-GO2RTC_SOURCE_URL=https://github.com/tannerln7/go2rtc/releases/download/v1.9.15-petlibro.1-dev.1/go2rtc_v1.9.15-petlibro.1-dev.1_source.tar.gz
+GO2RTC_VERSION=v1.9.15-petlibro.1
+GO2RTC_REVISION=a1fd31fd43d26ec195339db032d8251e40222b04
+GO2RTC_SOURCE_SHA256=6bc1f7526820fe5bcaef984a418bb40d1cb8b55bc5c54e872e6b95c7a9b8a140
+GO2RTC_SOURCE_URL=https://github.com/tannerln7/go2rtc/releases/download/v1.9.15-petlibro.1/go2rtc_v1.9.15-petlibro.1_source.tar.gz

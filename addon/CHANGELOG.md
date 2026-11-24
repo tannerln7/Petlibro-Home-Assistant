@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.16
+
+- Update the pinned go2rtc fork to the stable
+  `v1.9.15-petlibro.1` release.
+- Integrate upstream go2rtc 1.9.15 dependency updates, including
+  RTP, RTCP, WebRTC, ICE, DTLS, SRTP, SCTP, and TURN libraries.
+- Preserve the existing native PLAF203 transport and custom
+  streaming implementation.
+- Pass strict repository validation and add-on image compilation.
+- Verify physical-device RTSP video and AAC audio, browser H.264
+  and Opus playback, concurrent viewers, abrupt consumer
+  disconnection, and stream cleanup.
+
 ## 0.3.16-beta.1
 
 - Update the pinned go2rtc fork to `v1.9.15-petlibro.1-dev.1`.
