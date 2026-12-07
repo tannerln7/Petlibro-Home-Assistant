@@ -255,6 +255,16 @@ for diagnosis.
 
 ## Network exposure
 
-Host networking is required for reliable UDP camera discovery and WebRTC. The
-generated go2rtc API and RTSP listeners do not use authentication. Restrict
-ports 1984, 8554, and 8555 to trusted clients with network policy or a firewall.
+Use **Open Web UI** in Home Assistant to view the camera. The ingress proxy
+accepts requests from Supervisor and forwards the playback routes to go2rtc.
+The HTTP API and RTSP listen on loopback. WebRTC media uses TCP/UDP 8555.
+
+If Frigate or another RTSP player runs on a different host, set
+`go2rtc_rtsp_bind` to a host IPv4 address and limit TCP 8554 to that player
+at the firewall. RTSP has no login.
+
+To encrypt the backend's MQTT connection, enable `mqtt_tls`, set the broker's
+TLS port, and use a hostname that matches its certificate. The app uses system
+trust by default. For a private CA, put the PEM file in Home Assistant's SSL
+directory and set `mqtt_ca_file` to its filename. The feeder still connects
+to its own plaintext MQTT listener.

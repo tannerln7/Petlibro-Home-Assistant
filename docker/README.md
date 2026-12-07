@@ -13,7 +13,7 @@ does not replace the one-time feeder bootstrap.
 - Docker Engine and the Docker Compose plugin
 - LXC nesting enabled when Docker runs inside an unprivileged container
 - network reachability from the LXC to the feeder and MQTT broker
-- firewall access for TCP 1984/8554 and TCP+UDP 8555 as needed
+- firewall access for TCP/UDP 8555 for WebRTC, or TCP 8554 if you bind RTSP to a LAN address
 
 Docker-in-LXC configuration varies by Proxmox version and security policy. Use
 an unprivileged container where possible and grant only the features Docker
@@ -79,6 +79,14 @@ listener before the controller can send an endpoint update.
 Start the container before rebooting the feeder so it can observe the
 `DEVICE_START_EVENT` UID. Advanced installations can set `DEVICES_JSON` to a
 JSON array of manual device overrides; leave it as `[]` for normal setup.
+
+The web UI and RTSP bind to loopback by default. Use an SSH local forward for
+the web UI. Set `GO2RTC_RTSP_BIND` to a host IPv4 address for a remote RTSP
+client, and limit access to that client at the firewall.
+
+Set `MQTT_TLS=1` to use the broker's TLS listener. Use its certificate hostname
+for `MQTT_HOST`. For a private CA, mount its PEM file read-only under `/ssl`
+with a Compose override and set `MQTT_CA_FILE` to the filename.
 
 ## Build and run
 

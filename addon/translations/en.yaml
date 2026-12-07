@@ -8,6 +8,12 @@ configuration:
   mqtt_username:
     name: MQTT username
     description: Optional backend identity used by AppDaemon to connect to the broker.
+  mqtt_tls:
+    name: Encrypt backend MQTT
+    description: Use TLS and verify the broker certificate and hostname.
+  mqtt_ca_file:
+    name: Broker CA file
+    description: Optional PEM filename in Home Assistant’s SSL directory.
   mqtt_password:
     name: MQTT password
     description: Optional password for the AppDaemon backend identity.
@@ -73,7 +79,10 @@ configuration:
     description: Enable feeder microphone audio and WebRTC-compatible Opus transcoding.
   go2rtc_api_port:
     name: go2rtc API port
-    description: TCP port for the go2rtc web interface and API.
+    description: Loopback TCP port for the go2rtc web interface and API.
+  go2rtc_rtsp_bind:
+    name: RTSP listen address
+    description: Use loopback for local playback or one trusted host IPv4 address for external players.
   go2rtc_rtsp_port:
     name: RTSP port
     description: TCP port for RTSP playback.
@@ -102,7 +111,6 @@ configuration:
     name: Debug dumps
     description: Write sensitive decrypted protocol dumps to persistent add-on data.
 network:
-  1984/tcp: go2rtc web interface and API
   8554/tcp: RTSP server
   8555/tcp: WebRTC TCP transport
   8555/udp: WebRTC UDP transport

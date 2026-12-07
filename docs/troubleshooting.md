@@ -86,11 +86,11 @@ by an ordinary add-on installation without registry authentication.
 
 ## Check go2rtc
 
-Open the web interface at `http://HOME_ASSISTANT_HOST:1984/` or the configured
-API port. Confirm that the configured stream exists and inspect its connection
-status.
+Open the app's Web UI through Home Assistant. Standalone users can open
+`http://127.0.0.1:1984/` on the add-on host or through an SSH local forward.
+Confirm the stream appears before investigating playback.
 
-Test RTSP from a trusted host:
+Test RTSP from the add-on host:
 
 ```bash
 STREAM_NAME=petlibro_plaf203_your_device_serial ./scripts/test-stream.sh

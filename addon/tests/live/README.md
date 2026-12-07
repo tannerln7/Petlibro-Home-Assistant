@@ -7,7 +7,9 @@ This suite is a *qualification aid*, not a blanket guarantee of complete client 
 ## Prerequisites
 
 - Python 3.10+, FFmpeg with `ffmpeg`, Node.js and npm (manage these with `mise` if desired)
-- The installed add-on is reachable over LAN, with go2rtc API and RTSP enabled
+- The installed add-on is reachable over RTSP. Run the suite on the add-on host
+  or forward its loopback go2rtc API port to local loopback over SSH. Set
+  `TEST_GO2RTC_API_PORT` to the local port and `TEST_ADDON_HOST` to the RTSP host.
 - Go 1.24+ **only** when compiling the optional intermediate go2rtc or using the direct Go harness
 - A Chromium browser installed for Playwright (no root changes needed if OS libraries already exist)
 

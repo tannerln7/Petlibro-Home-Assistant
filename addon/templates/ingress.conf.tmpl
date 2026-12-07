@@ -1,0 +1,44 @@
+pid /run/petlibro-ingress.pid;
+error_log stderr warn;
+events {}
+
+http {
+    access_log off;
+    map $$http_upgrade $$connection_upgrade {
+        default upgrade;
+        '' close;
+    }
+
+    server {
+        listen 8099;
+        allow 172.30.32.2;
+        deny all;
+
+        proxy_http_version 1.1;
+        # Supervisor forwards the original Host. Keep go2rtc’s origin check.
+        proxy_set_header Host $$http_host;
+        proxy_set_header Upgrade $$http_upgrade;
+        proxy_set_header Connection $$connection_upgrade;
+        proxy_buffering off;
+
+        location = /api/streams {
+            limit_except GET { deny all; }
+            proxy_pass http://127.0.0.1:${API_PORT};
+        }
+        location = /api/ws {
+            limit_except GET { deny all; }
+            proxy_pass http://127.0.0.1:${API_PORT};
+        }
+        location = /api/webrtc {
+            limit_except GET POST { deny all; }
+            proxy_pass http://127.0.0.1:${API_PORT};
+        }
+        location /api/ {
+            deny all;
+        }
+        location / {
+            limit_except GET { deny all; }
+            proxy_pass http://127.0.0.1:${API_PORT};
+        }
+    }
+}

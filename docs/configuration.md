@@ -32,7 +32,7 @@ users configure the same values in the ignored `docker/.env` file.
 | `go2rtc_stream_name`                   | `GO2RTC_STREAM_NAME`                   | go2rtc stream and RTSP URL                                    |
 | `camera_quality`                       | `CAMERA_QUALITY`                       | Petlibro URL `quality` query                                  |
 | `camera_audio`                         | `CAMERA_AUDIO`                         | Inbound AAC and lazy WebRTC Opus transcoding                  |
-| `go2rtc_api_port`                      | `GO2RTC_API_PORT`                      | go2rtc API listener                                           |
+| `go2rtc_api_port`                      | `GO2RTC_API_PORT`                      | go2rtc API port on IPv4 loopback                              |
 | `go2rtc_rtsp_port`                     | `GO2RTC_RTSP_PORT`                     | go2rtc RTSP listener                                          |
 | `go2rtc_webrtc_port`                   | `GO2RTC_WEBRTC_PORT`                   | go2rtc WebRTC listener                                        |
 | `publish_camera_metadata`              | `PUBLISH_CAMERA_METADATA`              | go2rtc status export and AppDaemon MQTT publisher             |

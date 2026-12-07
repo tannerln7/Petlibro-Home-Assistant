@@ -173,8 +173,9 @@ With default host networking:
 
 | Service | Default endpoint |
 | --- | --- |
-| go2rtc web/API | `http://HOME_ASSISTANT_HOST:1984/` |
-| RTSP | `rtsp://HOME_ASSISTANT_HOST:8554/petlibro_plaf203_<serial>` |
+| Camera web UI | **Open Web UI** in Home Assistant |
+| go2rtc API | `http://127.0.0.1:1984/` on the add-on host |
+| RTSP | `rtsp://127.0.0.1:8554/petlibro_plaf203_<serial>` on the add-on host |
 | WebRTC | TCP and UDP port `8555` |
 | State Agent | `http://FEEDER_IP:8765/` (bearer token and source-IP restricted) |
 

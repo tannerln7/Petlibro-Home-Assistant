@@ -1,0 +1,10 @@
+#!/usr/bin/with-contenv bashio
+set -euo pipefail
+
+# Standalone Docker deployments have no Supervisor ingress.
+if [[ -z "${SUPERVISOR_TOKEN:-}" ]]; then
+    exec s6-svc -d /run/service/ingress
+fi
+
+/usr/local/bin/petlibro-local-run ingress
+exec nginx -c /data/ingress.conf -g 'daemon off;'
