@@ -19,7 +19,7 @@ appdaemon:
       client_port: ${MQTT_PORT}
       client_user: !secret mqtt_username
       client_password: !secret mqtt_password
-      client_topics:
+${MQTT_TLS}      client_topics:
         - dl/+/+/device/#
         - plaf203/#
         - petlibro_local/discovery/refresh

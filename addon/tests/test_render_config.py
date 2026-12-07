@@ -27,6 +27,11 @@ class RenderConfigTests(unittest.TestCase):
         self.assertIn("image: ghcr.io/tannerln7/ha-addon-petlibro-local\n", manifest)
         self.assertIn("arch:\n  - amd64\n", manifest)
 
+        config = yaml.safe_load(manifest)
+        self.assertNotIn("1984/tcp", config["ports"])
+        self.assertNotIn("webui", config)
+        self.assertNotIn("watchdog", config)
+
     def test_state_agent_manifest_default_matches_signed_release_feed(self):
         expected = (
             "https://raw.githubusercontent.com/tannerln7/Petlibro-Home-Assistant/"
@@ -37,6 +42,33 @@ class RenderConfigTests(unittest.TestCase):
             render_config.DEFAULTS["state_agent_updates"]["manifest_url"],
         )
         self.assertIn(f"manifest_url: {expected}", (ROOT / "config.yaml").read_text())
+
+    def test_ingress_keeps_the_host_for_go2rtc_origin_checks(self):
+        config = render_config.render_template(
+            TEMPLATES, "ingress.conf.tmpl", {"API_PORT": "1984"}
+        )
+        self.assertIn("proxy_set_header Host $http_host;", config)
+        self.assertIn("allow 172.30.32.2;", config)
+        self.assertIn("location /api/ {\n            deny all;", config)
+
+    def test_mqtt_tls_uses_an_explicit_ca_and_verifies_the_broker(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            data_dir = Path(temporary)
+            options = self.options()
+            options.update(mqtt_tls=True, mqtt_port=8883, mqtt_ca_file="broker.pem")
+            render_config.validate(options)
+            self.render_all(options, data_dir)
+
+            config = (data_dir / "appdaemon.yaml").read_text(encoding="utf-8")
+            self.assertIn('      ca_cert: "/ssl/broker.pem"\n', config)
+            self.assertIn("      verify_cert: true\n", config)
+            self.assertIn("      client_port: 8883\n", config)
+
+    def test_rtsp_bind_cannot_use_the_all_interfaces_address(self):
+        options = self.options()
+        options["go2rtc_rtsp_bind"] = "0.0.0.0"
+        with self.assertRaisesRegex(ValueError, "select one local IPv4 address"):
+            render_config.validate(options)
 
     def test_generated_apps_do_not_override_appdaemon_log_level(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -182,7 +214,10 @@ class RenderConfigTests(unittest.TestCase):
             apps = (data_dir / "apps.yaml").read_text(encoding="utf-8")
             appdaemon = (data_dir / "appdaemon.yaml").read_text(encoding="utf-8")
             registry = (data_dir / "devices.json").read_text(encoding="utf-8")
-            self.assertIn('  origin: "*"\n', go2rtc)
+            self.assertIn('api:\n  listen: "127.0.0.1:1984"\n\n', go2rtc)
+            self.assertNotIn("origin:", go2rtc)
+            self.assertIn('rtsp:\n  listen: "127.0.0.1:8554"\n', go2rtc)
+            self.assertIn('webrtc:\n  listen: ":8555"\n', go2rtc)
             self.assertIn("petlibro://192.0.2.100?", go2rtc)
             self.assertNotIn("subnet=", go2rtc)
             self.assertNotIn("ack=", go2rtc)

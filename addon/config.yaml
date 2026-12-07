@@ -1,5 +1,5 @@
 name: Petlibro Local backend
-version: "0.3.16-beta.1"
+version: "0.3.17-beta.1"
 slug: petlibro_local
 description: Local PLAF203 MQTT control and camera streaming backend
 url: https://github.com/tannerln7/Petlibro-Home-Assistant
@@ -11,15 +11,16 @@ boot: auto
 stage: experimental
 init: false
 host_network: true
-webui: http://[HOST]:[PORT:1984]/
-watchdog: http://[HOST]:[PORT:1984]/
+ingress: true
+ingress_port: 8099
+panel_admin: true
+map:
+  - ssl:ro
 ports:
-  1984/tcp: 1984
   8554/tcp: 8554
   8555/tcp: 8555
   8555/udp: 8555
 ports_description:
-  1984/tcp: go2rtc web interface and API
   8554/tcp: go2rtc RTSP server
   8555/tcp: go2rtc WebRTC TCP transport
   8555/udp: go2rtc WebRTC UDP transport
@@ -28,6 +29,8 @@ options:
   mqtt_port: 1883
   mqtt_username: ""
   mqtt_password: ""
+  mqtt_tls: false
+  mqtt_ca_file: ""
   mqtt_client_id: petlibro_local_backend
   persist_feeder_mqtt: false
   feeder_mqtt_host: ""
@@ -55,6 +58,7 @@ options:
   camera_audio: false
   go2rtc_api_port: 1984
   go2rtc_rtsp_port: 8554
+  go2rtc_rtsp_bind: "127.0.0.1"
   go2rtc_webrtc_port: 8555
   publish_camera_metadata: true
   camera_metadata_topic_prefix: ""
@@ -68,6 +72,8 @@ schema:
   mqtt_port: port
   mqtt_username: str
   mqtt_password: password
+  mqtt_tls: bool
+  mqtt_ca_file: str
   mqtt_client_id: str
   persist_feeder_mqtt: bool
   feeder_mqtt_host: str
@@ -100,6 +106,7 @@ schema:
   camera_audio: bool
   go2rtc_api_port: port
   go2rtc_rtsp_port: port
+  go2rtc_rtsp_bind: str
   go2rtc_webrtc_port: port
   publish_camera_metadata: bool
   camera_metadata_topic_prefix: str

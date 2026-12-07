@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.17-beta.1
+
+- Open the camera through Home Assistant ingress. The go2rtc API and RTSP
+  listen on loopback by default. Set `go2rtc_rtsp_bind` for remote RTSP players.
+- Add certificate-verified TLS for the backend MQTT connection.
+
 ## 0.3.16-beta.1
 
 - Update the pinned go2rtc fork to `v1.9.15-petlibro.1-dev.1`.

@@ -208,7 +208,7 @@ class Runner:
         self.host = url_host(config.get("TEST_ADDON_HOST", ""))
         self.stream = config.get("TEST_STREAM_NAME", "")
         self.rtsp = f"rtsp://{self.host}:{config.get('TEST_GO2RTC_RTSP_PORT','8554')}/{quote(self.stream, safe='')}"
-        self.api = f"http://{self.host}:{config.get('TEST_GO2RTC_API_PORT','1984')}"
+        self.api = f"http://127.0.0.1:{config.get('TEST_GO2RTC_API_PORT', '1984')}"
         self.ffmpeg = config.get("TEST_FFMPEG_BINARY", "ffmpeg")
         self.node = config.get("TEST_NODE_BINARY", "node")
         self.go2rtc = config.get("TEST_GO2RTC_BINARY", "")

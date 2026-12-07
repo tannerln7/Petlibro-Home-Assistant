@@ -24,6 +24,8 @@ DEFAULTS = {
     "mqtt_port": 1883,
     "mqtt_username": "",
     "mqtt_password": "",
+    "mqtt_tls": False,
+    "mqtt_ca_file": "",
     "mqtt_client_id": "petlibro_local_backend",
     "persist_feeder_mqtt": False,
     "feeder_mqtt_host": "",
@@ -52,6 +54,7 @@ DEFAULTS = {
     "camera_audio": False,
     "go2rtc_api_port": 1984,
     "go2rtc_rtsp_port": 8554,
+    "go2rtc_rtsp_bind": "127.0.0.1",
     "go2rtc_webrtc_port": 8555,
     "publish_camera_metadata": True,
     "camera_metadata_topic_prefix": "",
@@ -72,6 +75,7 @@ LEGACY_ENV_KEYS = {
     "uid": "UID",
 }
 BOOL_KEYS = {
+    "mqtt_tls",
     "device_discovery",
     "persist_feeder_mqtt",
     "publish_camera_metadata",
@@ -154,6 +158,20 @@ def load_options(data_dir: Path) -> dict[str, object]:
 
 
 def validate(options: dict[str, object]) -> None:
+    ca_file = str(options["mqtt_ca_file"])
+    if ca_file and (
+        re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*\.pem", ca_file) is None
+        or not options["mqtt_tls"]
+    ):
+        raise ValueError("mqtt_ca_file requires MQTT TLS and a PEM filename in /ssl")
+
+    try:
+        rtsp_address = ipaddress.IPv4Address(str(options["go2rtc_rtsp_bind"]))
+    except ValueError:
+        raise ValueError("go2rtc_rtsp_bind must be an IPv4 address") from None
+    if rtsp_address.is_unspecified or rtsp_address.is_multicast:
+        raise ValueError("go2rtc_rtsp_bind must select one local IPv4 address")
+
     if options["product_filter"] != "PLAF203":
         raise ValueError("product_filter must be PLAF203")
 
@@ -567,8 +585,10 @@ def render_go2rtc(
         "CAMERA_COMPONENT_LOG_LEVEL": yaml_string(
             "debug" if options["log_level"] in {"debug", "trace"} else "info"
         ),
-        "API_LISTEN": yaml_string(f":{options['go2rtc_api_port']}"),
-        "RTSP_LISTEN": yaml_string(f":{options['go2rtc_rtsp_port']}"),
+        "API_LISTEN": yaml_string(f"127.0.0.1:{options['go2rtc_api_port']}"),
+        "RTSP_LISTEN": yaml_string(
+            f"{options['go2rtc_rtsp_bind']}:{options['go2rtc_rtsp_port']}"
+        ),
         "WEBRTC_LISTEN": yaml_string(f":{options['go2rtc_webrtc_port']}"),
         "STREAMS": "\n".join(streams) if streams else "  {}",
     }
@@ -643,7 +663,13 @@ def render_appdaemon(
         data_dir / "devices.json",
         json.dumps(registry, indent=2, sort_keys=True) + "\n",
     )
+    mqtt_tls = ""
+    if options["mqtt_tls"]:
+        ca_file = options["mqtt_ca_file"]
+        ca_path = f"/ssl/{ca_file}" if ca_file else "/etc/ssl/certs/ca-certificates.crt"
+        mqtt_tls = f"      ca_cert: {yaml_string(ca_path)}\n      verify_cert: true\n"
     common = {
+        "MQTT_TLS": mqtt_tls,
         "MQTT_HOST": yaml_string(options["mqtt_host"]),
         "MQTT_PORT": str(options["mqtt_port"]),
         "MQTT_CLIENT_ID": yaml_string(options["mqtt_client_id"]),
@@ -872,7 +898,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "component",
-        choices=("all", "go2rtc", "appdaemon"),
+        choices=("all", "go2rtc", "appdaemon", "ingress"),
         nargs="?",
         default="all",
     )
@@ -891,6 +917,15 @@ def main() -> int:
             render_go2rtc(options, data_dir, template_dir)
         if args.component in {"all", "appdaemon"}:
             render_appdaemon(options, data_dir, template_dir)
+        if args.component in {"all", "ingress"}:
+            atomic_write(
+                data_dir / "ingress.conf",
+                render_template(
+                    template_dir,
+                    "ingress.conf.tmpl",
+                    {"API_PORT": str(options["go2rtc_api_port"])},
+                ),
+            )
     except (OSError, ValueError, json.JSONDecodeError, KeyError) as err:
         print(f"Petlibro Local configuration error: {err}", file=sys.stderr)
         return 2

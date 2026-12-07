@@ -32,7 +32,7 @@ FROM ghcr.io/home-assistant/amd64-base-python:3.13-alpine3.23
 ARG BUILD_ARCH=amd64
 ARG BUILD_VERSION=dev
 
-RUN apk add --no-cache ffmpeg jq \
+RUN apk add --no-cache ca-certificates ffmpeg jq nginx \
     && python -m venv /opt/appdaemon-venv \
     && /opt/appdaemon-venv/bin/pip install --no-cache-dir "AppDaemon>=4.5,<5" "cryptography>=45,<47"
 
@@ -50,6 +50,7 @@ RUN chmod 0755 \
         /usr/local/bin/petlibro-resolve \
         /usr/local/bin/petlibro-render-config \
         /usr/local/bin/petlibro-local-run \
+        /etc/services.d/ingress/run \
         /etc/services.d/go2rtc/run \
         /etc/services.d/appdaemon/run
 

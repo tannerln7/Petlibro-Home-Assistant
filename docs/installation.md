@@ -99,7 +99,10 @@ The complete network path is:
 | Feeder and add-on | Final broker | TCP/1883 by default | Production MQTT |
 | Home Assistant host | Feeder | TCP/8765 | State Agent API |
 | Recovery workstation | Feeder | TCP/2222 | Key-only SSH |
-| Home Assistant clients | Add-on host | TCP/1984, TCP/8554, TCP+UDP/8555 | go2rtc/RTSP/WebRTC |
+| Add-on host | Loopback | TCP/1984 by default | go2rtc administration and WebRTC signaling |
+| Add-on host | Loopback | TCP/8554 by default | RTSP |
+| Supervisor | Add-on host | TCP/8099 | Camera ingress |
+| Trusted media clients | Add-on host | TCP+UDP/8555 | WebRTC transport |
 
 Both temporary and final feeder-facing MQTT listeners must use TCP/1883.
 AF203_FW persists other four-digit ports accepted by the OEM parser but does

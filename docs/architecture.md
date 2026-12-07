@@ -225,7 +225,9 @@ depend on go2rtc internals.
 - Feeder MQTT uses a separate least-privilege broker identity from the add-on.
 - The State Agent requires bearer authentication and a fixed source-IP ACL.
 - State Agent updates require a pinned Ed25519 trust anchor and strict manifest.
-- Camera and go2rtc listeners should remain on a trusted LAN.
+- The go2rtc API and RTSP bind to loopback by default. Supervisor ingress
+  forwards camera playback requests. Limit any LAN media listener to trusted
+  clients.
 - Installer temporary servers are source-restricted and short-lived.
 - Secrets and generated bootstrap material are ignored and must not be logged.
 

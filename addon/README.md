@@ -54,10 +54,11 @@ local ignored configuration file, never in source control.
 
 ## Interfaces
 
-The image normally exposes:
+The image uses the following listeners:
 
-- `1984/tcp`: go2rtc web interface and API;
-- `8554/tcp`: RTSP;
+- `127.0.0.1:1984/tcp`: go2rtc web interface and API;
+- `127.0.0.1:8554/tcp`: RTSP by default;
+- `8099/tcp`: Supervisor ingress;
 - `8555/tcp` and `8555/udp`: WebRTC transports.
 
 All services use host networking because feeder discovery and camera setup use
