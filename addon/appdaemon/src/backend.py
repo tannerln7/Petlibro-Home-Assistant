@@ -265,6 +265,7 @@ class Backend:
         self.runtime_snapshot_timeout_handle = None
         self.ntp_sync_pending_message_id: str | None = None
         self.ntp_sync_timeout_handle = None
+        self.ntp_sync_unresolved = False
         self._recent_grain_operations = {}
         self._reported_feed_errors = {}
         self._unknown_error_log_times = {}
@@ -579,14 +580,15 @@ class Backend:
             if self._device_timestamp_sync_drift_check(
                 Timestamp.now(), heartbeat_in.timestamp
             ):
-                if self.ntp_sync_status_callback != None:
-                    self.ntp_sync_status_callback(True)
+                self._report_ntp_sync_status(True)
             else:
                 self.logger.debug(
                     "device NTP drift detected; correction in progress",
                     phase="heartbeat",
                 )
                 self._request_ntp_sync()
+        else:
+            self._recheck_unresolved_ntp_sync(heartbeat_in.timestamp)
         # Periodic heartbeat resets the watchdog as long as the device keeps responding
         self.heartbeat_watchdog.reset()
         heartbeat_callback = getattr(self, "heartbeat_callback", None)
@@ -616,8 +618,8 @@ class Backend:
 
         if force_time_calibration:
             self.invalidate_feed_recovery()
-        elif self.ntp_sync_status_callback != None:
-            self.ntp_sync_status_callback(True)
+        else:
+            self._report_ntp_sync_status(True)
 
     def _ntp_sync_cb(self, ntp_sync_in: NtpSyncIn):
         pending_message_id = self.ntp_sync_pending_message_id
@@ -639,11 +641,9 @@ class Backend:
                 "device NTP synchronization failed", phase="acknowledgement"
             )
 
-            if self.ntp_sync_status_callback != None:
-                self.ntp_sync_status_callback(False)
+            self._report_ntp_sync_status(False)
         else:
-            if self.ntp_sync_status_callback != None:
-                self.ntp_sync_status_callback(True)
+            self._report_ntp_sync_status(True)
 
     def _device_start_event_cb(self, device_start_event: DeviceStartEventIn):
         self.invalidate_feed_recovery()
@@ -1470,8 +1470,7 @@ class Backend:
                 phase="request",
                 error_type=type(err).__name__,
             )
-            if self.ntp_sync_status_callback != None:
-                self.ntp_sync_status_callback(False)
+            self._report_ntp_sync_status(False)
             return False
         return True
 
@@ -1482,8 +1481,31 @@ class Backend:
         self.ntp_sync_pending_message_id = None
         self.ntp_sync_timeout_handle = None
         self.logger.error("device NTP synchronization failed", phase="timeout")
-        if self.ntp_sync_status_callback != None:
-            self.ntp_sync_status_callback(False)
+        self._report_ntp_sync_status(False)
+
+    def _report_ntp_sync_status(self, successful: bool) -> None:
+        self.ntp_sync_unresolved = not successful
+        if self.ntp_sync_status_callback is not None:
+            self.ntp_sync_status_callback(successful)
+
+    def _recheck_unresolved_ntp_sync(self, timestamp_device: Timestamp) -> None:
+        # A failed correction is usually transient: right after a reconnect the
+        # feeder can miss the request, or a buffered message can carry an old
+        # timestamp. Re-check on each live heartbeat (about once a minute)
+        # instead of leaving the failure latched until the next reconnect.
+        if (
+            not getattr(self, "ntp_sync_unresolved", False)
+            or getattr(self, "ntp_sync_pending_message_id", None) is not None
+        ):
+            return
+        if self._device_timestamp_sync_drift_check(Timestamp.now(), timestamp_device):
+            self.logger.info("device clock confirmed in sync after failed correction")
+            self._report_ntp_sync_status(True)
+        else:
+            self.logger.debug(
+                "device NTP drift persists; retrying correction", phase="heartbeat"
+            )
+            self._request_ntp_sync()
 
     def _clear_ntp_sync_pending(self):
         self.ntp_sync_pending_message_id = None
