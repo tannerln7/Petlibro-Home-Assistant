@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Re-check a failed feeder clock correction on every heartbeat. Clear the
+  NTP error as soon as the feeder's clock is confirmed within tolerance, and
+  retry the correction while drift persists, instead of keeping the error
+  until the next reconnect.
+
 ## 0.3.16-beta.1
 
 - Update the pinned go2rtc fork to `v1.9.15-petlibro.1-dev.1`.
